@@ -16,30 +16,39 @@
   .chip.active { background: #111827; color: #fff; border-color: #111827; }
   input, textarea { width: 100%; padding: 11px 12px; border: 1px solid #d1d5db; border-radius: 10px; font-size: 16px; }
   .card { border: 1px solid #e5e7eb; border-radius: 14px; padding: 16px; margin-top: 14px; background: #fff; }
-  .poster { border: 2px solid #111827; border-radius: 14px; padding: 22px 18px; margin-top: 12px; background: #fffaf5; }
+  .poster { border: 2px solid #111827; border-radius: 14px; padding: 24px 18px; margin-top: 12px; background: #fffaf5; color: #111827; }
   .card h2 { font-size: 15px; margin: 0 0 10px; display: flex; justify-content: space-between; align-items: center; }
   .badge { font-size: 11px; background: #fef3c7; color: #92400e; padding: 3px 8px; border-radius: 999px; }
   .badge.open { background: #dcfce7; color: #166534; }
-  .poster-date { font-size: 13px; color: #4b5563; text-align: right; margin-bottom: 10px; }
+  .poster-date { font-size: 13px; opacity: 0.75; text-align: right; margin-bottom: 10px; }
   .poster-title { font-size: 22px; font-weight: 800; text-align: center; margin: 6px 0 14px; letter-spacing: 0.04em; }
   .poster-shop { font-size: 15px; font-weight: 700; text-align: right; margin-top: 18px; }
   .text { font-size: 15px; line-height: 1.75; white-space: pre-wrap; }
+  .poster.size-sm .poster-title { font-size: 19px; }
+  .poster.size-sm .text { font-size: 13px; }
+  .poster.size-lg .poster-title { font-size: 26px; }
+  .poster.size-lg .text { font-size: 17px; }
   .blur { filter: blur(5px); user-select: none; margin-top: 8px; }
   .lock-msg { font-size: 13px; color: #6b7280; background: #f9fafb; border-radius: 8px; padding: 10px; margin-top: 10px; text-align: center; }
   .row { display: flex; gap: 8px; align-items: center; }
   .ghost { border: none; background: #eef2ff; color: #3730a3; padding: 8px 12px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; }
-  .btn-sm { width: 100%; height: 42px; border: 1px solid #d1d5db; border-radius: 10px; font-size: 14px; font-weight: 600; background: #fff; color: #111827; margin-top: 10px; cursor: pointer; }
+  .btn-sm { width: 100%; height: 44px; border: 1px solid #d1d5db; border-radius: 10px; font-size: 14px; font-weight: 600; background: #fff; color: #111827; margin-top: 8px; cursor: pointer; }
+  .btn-sm.primary { background: #111827; color: #fff; border-color: #111827; }
   .footer { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 440px; background: #fff; border-top: 1px solid #e5e7eb; padding: 12px 16px; display: flex; gap: 8px; }
   .btn { flex: 1; height: 50px; border: none; border-radius: 12px; font-size: 15px; font-weight: 700; cursor: pointer; background: #111827; color: #fff; }
   .btn-sub { height: 50px; padding: 0 14px; border: 1px solid #d1d5db; border-radius: 12px; font-size: 14px; font-weight: 600; background: #fff; color: #111827; cursor: pointer; }
   .hidden { display: none; }
+  body.print-a5 .poster { max-width: 148mm; margin: 16px auto; padding: 28px 22px; }
   @media print {
     body { background: #fff; }
     .app { max-width: 100%; padding: 0; }
     .no-print, .footer { display: none !important; }
-    .poster { border-width: 3px; margin: 24px; padding: 48px 36px; border-radius: 0; }
-    .poster-title { font-size: 32px; margin-bottom: 28px; }
+    .poster { border-width: 3px; margin: 20px auto; padding: 48px 36px; border-radius: 0; width: 92%; }
+    .poster-title { font-size: 32px; margin-bottom: 26px; }
     .text { font-size: 18px; line-height: 2; }
+    body.print-a5 .poster { max-width: 148mm; padding: 28px 24px; }
+    body.print-a5 .poster-title { font-size: 24px; margin-bottom: 18px; }
+    body.print-a5 .text { font-size: 14px; line-height: 1.85; }
   }
 </style>
 </head>
@@ -82,7 +91,7 @@
 
     <div class="row" style="justify-content:space-between; margin-top:14px;">
       <div class="label" style="margin:0;">6. 理由と内容</div>
-      <button class="ghost" onclick="fillExample()">例を入れる</button>
+      <button class="ghost" onclick="fillExample()">業種に合う例</button>
     </div>
     <textarea id="inDetail" rows="3" style="margin-top:6px;" placeholder="例：コーヒー豆と牛乳の高騰で、ドリンク全品50円値上げ"></textarea>
   </div>
@@ -91,23 +100,31 @@
     <div class="no-print">
       <div class="label" style="margin-top:0;">デザインの色味</div>
       <div class="chips" id="theme">
-        <button class="chip active" data-bg="#fffaf5" data-border="#111827">カフェ風</button>
-        <button class="chip" data-bg="#ffffff" data-border="#374151">シンプル白</button>
-        <button class="chip" data-bg="#f0fdf4" data-border="#166534">和風・精肉店</button>
+        <button class="chip active" data-bg="#fffaf5" data-border="#111827" data-color="#111827">カフェ風</button>
+        <button class="chip" data-bg="#ffffff" data-border="#374151" data-color="#111827">シンプル白</button>
+        <button class="chip" data-bg="#f0fdf4" data-border="#166534" data-color="#14532d">和風・精肉店</button>
+        <button class="chip" data-bg="#111827" data-border="#f59e0b" data-color="#f9fafb">モダン黒</button>
+      </div>
+
+      <div class="label">文字サイズ</div>
+      <div class="chips" id="fontsize">
+        <button class="chip" data-size="size-sm">小</button>
+        <button class="chip active" data-size="size-md">中</button>
+        <button class="chip" data-size="size-lg">大</button>
       </div>
     </div>
 
-    <div class="poster" id="posterBox">
+    <div class="poster size-md" id="posterBox">
       <div class="poster-date" id="pvDate"></div>
       <div class="poster-title" id="pvTitle"></div>
       <div class="text" id="pvLead"></div>
       <div class="text" id="pvClose"></div>
       <div class="poster-shop" id="pvShop"></div>
     </div>
-    <div id="posterLock" class="lock-msg no-print">🔒 結びの挨拶・文字の編集・A4印刷PDFは解放後に使えます</div>
+    <div id="posterLock" class="lock-msg no-print">🔒 結びの挨拶・文字の編集・PNG画像保存・A4/A5印刷は解放後に使えます</div>
 
     <div id="editBox" class="card hidden no-print">
-      <h2>文字を直接直す <span class="badge open">編集OK</span></h2>
+      <h2>文字を直接直す・保存 <span class="badge open">編集OK</span></h2>
       <div class="label" style="margin-top:4px;">見出し</div>
       <input id="edTitle" oninput="syncEdit()" />
       <div class="label">実施日</div>
@@ -118,14 +135,22 @@
       <textarea id="edClose" rows="3" oninput="syncEdit()"></textarea>
       <div class="label">店名</div>
       <input id="edShop" oninput="syncEdit()" />
-      <button class="btn-sm" onclick="window.print()">この張り紙を印刷 / PDF保存</button>
+
+      <div class="label">印刷サイズ</div>
+      <div class="chips" id="papersize">
+        <button class="chip active" data-paper="a4">A4（標準）</button>
+        <button class="chip" data-paper="a5">A5（レジ横）</button>
+      </div>
+
+      <button class="btn-sm primary" onclick="downloadPng()">PNG画像として保存（SNS・LINE用）</button>
+      <button class="btn-sm" onclick="window.print()">印刷 / PDF保存</button>
     </div>
 
     <div class="card no-print">
       <h2>② Instagram・X用 <span class="badge" id="snsBadge">🔒 ロック中</span></h2>
       <div class="text" id="snsLead"></div>
       <div class="text" id="snsRest"></div>
-      <div id="snsLock" class="lock-msg">🔒 全文＋ハッシュタグは解放後にコピーできます</div>
+      <div id="snsLock" class="lock-msg">🔒 全文＋業種別ハッシュタグは解放後にコピーできます</div>
       <button id="snsCopy" class="btn-sm hidden" onclick="copyText('sns')">SNS文をコピー</button>
     </div>
 
@@ -146,6 +171,35 @@
 <script>
   const STRIPE_URL = "";
   let unlocked = false;
+  let currentTheme = { bg: "#fffaf5", border: "#111827", color: "#111827" };
+
+  const INDUSTRY_META = {
+    'カフェ': {
+      example: 'コーヒー豆と牛乳の高騰で、ドリンク全品50円値上げ',
+      tags: '#カフェ #個人カフェ #コーヒー #お知らせ',
+      closePolite: 'これからも香り豊かな一杯と心地よい時間をお届けできるよう努めてまいります。何卒ご理解のほど、よろしくお願い申し上げます。'
+    },
+    '飲食': {
+      example: '食材・光熱費の高騰により、ランチメニューを100円見直し',
+      tags: '#飲食店 #個人店 #ランチ #お知らせ',
+      closePolite: 'これからも変わらぬ味と温かいおもてなしを守ってまいります。何卒ご理解のほど、よろしくお願い申し上げます。'
+    },
+    'パン・菓子': {
+      example: '小麦・バターの高騰により、一部商品を20〜30円改定',
+      tags: '#パン屋 #ベーカリー #焼き菓子 #お知らせ',
+      closePolite: 'これからも安心してお召し上がりいただけるパン・お菓子を丁寧に焼き上げてまいります。何卒ご理解のほど、よろしくお願い申し上げます。'
+    },
+    '精肉・惣菜': {
+      example: '仕入れ価格の上昇により、精肉・惣菜を一部価格改定',
+      tags: '#精肉店 #お肉屋さん #惣菜 #お知らせ',
+      closePolite: 'これからも鮮度と品質にこだわった品揃えを続けてまいります。何卒ご理解のほど、よろしくお願い申し上げます。'
+    },
+    '美容室': {
+      example: '薬剤・光熱費の高騰により、カット料金を500円改定',
+      tags: '#美容室 #ヘアサロン #個人サロン #お知らせ',
+      closePolite: 'これからも皆さまに喜んでいただける技術と空間づくりに努めてまいります。何卒ご理解のほど、よろしくお願い申し上げます。'
+    }
+  };
 
   document.querySelectorAll('.chips').forEach(group => {
     group.addEventListener('click', e => {
@@ -154,8 +208,18 @@
       e.target.classList.add('active');
       if (group.id === 'theme') {
         const p = document.getElementById('posterBox');
-        p.style.background = e.target.dataset.bg;
-        p.style.borderColor = e.target.dataset.border;
+        currentTheme = { bg: e.target.dataset.bg, border: e.target.dataset.border, color: e.target.dataset.color };
+        p.style.background = currentTheme.bg;
+        p.style.borderColor = currentTheme.border;
+        p.style.color = currentTheme.color;
+      }
+      if (group.id === 'fontsize') {
+        const p = document.getElementById('posterBox');
+        p.classList.remove('size-sm', 'size-md', 'size-lg');
+        p.classList.add(e.target.dataset.size);
+      }
+      if (group.id === 'papersize') {
+        document.body.classList.toggle('print-a5', e.target.dataset.paper === 'a5');
       }
     });
   });
@@ -165,15 +229,18 @@
   }
 
   function fillExample() {
-    document.getElementById('inDetail').value = 'コーヒー豆・牛乳の高騰で、ドリンク全品50円値上げ';
+    const ind = activeText('industry');
+    document.getElementById('inDetail').value = INDUSTRY_META[ind].example;
   }
 
   function buildData() {
+    const ind = activeText('industry');
+    const meta = INDUSTRY_META[ind];
     const shop = document.getElementById('inShop').value.trim() || '当店';
     const date = document.getElementById('inDate').value.trim() || '2027年2月1日より';
     const kind = activeText('kind');
     const tone = activeText('tone');
-    const detail = document.getElementById('inDetail').value.trim() || '原材料費の高騰により、一部価格を見直します';
+    const detail = document.getElementById('inDetail').value.trim() || meta.example;
 
     const titleMap = {
       '値上げ': '価格改定のお知らせ',
@@ -188,13 +255,13 @@
       : `いつも当店をご利用いただき、誠にありがとうございます。\n${detail}。つきましては、上記の通り変更させていただきます。`;
 
     const close = tone === '親しみやすい'
-      ? `これからも変わらず心地よい時間をお届けできるよう努めてまいります。引き続きよろしくお願いいたします。`
+      ? `これからも変わらず心地よくご利用いただけるよう努めてまいります。引き続きよろしくお願いいたします。`
       : tone === '簡潔'
       ? `ご不便をおかけしますが、ご理解のほどよろしくお願いいたします。`
-      : `今後も変わらず丁寧な仕事と品質維持に努めてまいります。何卒ご理解のほど、よろしくお願い申し上げます。`;
+      : meta.closePolite;
 
     const snsLead = `いつも${shop}をご利用いただきありがとうございます。大切なご案内です。`;
-    const snsRest = `${date}、${detail}。\nこれからも変わらず丁寧に続けてまいりますので、よろしくお願いいたします。\n#個人店 #お知らせ`;
+    const snsRest = `${date}、${detail}。\nこれからも変わらず丁寧に続けてまいりますので、よろしくお願いいたします。\n${meta.tags}`;
     const talk = `【レジ前向け】\n「いつもありがとうございます。${detail}ことになりまして、品質を落とさないための見直しとなります」\n\n【常連さま向け】\n「心苦しいのですが、${date}から少しだけ調整させていただくことになりました。変わらずよろしくお願いします」`;
 
     return { title: titleMap[kind], date, lead, close, shop, snsLead, snsRest, talk };
@@ -222,14 +289,9 @@
   }
 
   function updateLockUI() {
-    const closeEl = document.getElementById('pvClose');
-    const snsRest = document.getElementById('snsRest');
-    const talkText = document.getElementById('talkText');
-    const mainBtn = document.getElementById('mainBtn');
-
-    closeEl.classList.toggle('blur', !unlocked);
-    snsRest.classList.toggle('blur', !unlocked);
-    talkText.classList.toggle('blur', !unlocked);
+    document.getElementById('pvClose').classList.toggle('blur', !unlocked);
+    document.getElementById('snsRest').classList.toggle('blur', !unlocked);
+    document.getElementById('talkText').classList.toggle('blur', !unlocked);
 
     document.getElementById('posterLock').classList.toggle('hidden', unlocked);
     document.getElementById('snsLock').classList.toggle('hidden', unlocked);
@@ -243,7 +305,7 @@
     document.getElementById('talkBadge').textContent = unlocked ? 'コピーOK' : '🔒 ロック中';
     document.getElementById('talkBadge').classList.toggle('open', unlocked);
 
-    mainBtn.textContent = unlocked ? '印刷 / PDF保存する' : '全文＆印刷データを解放（テスト無料）';
+    document.getElementById('mainBtn').textContent = unlocked ? 'PNG画像を保存する' : '全文＆印刷データを解放（テスト無料）';
   }
 
   function syncEdit() {
@@ -259,6 +321,66 @@
       ? document.getElementById('snsLead').textContent + '\n' + document.getElementById('snsRest').textContent
       : document.getElementById('talkText').textContent;
     navigator.clipboard.writeText(txt).then(() => alert('コピーしました'));
+  }
+
+  function wrapLines(ctx, text, maxWidth) {
+    const lines = [];
+    for (const para of text.split('\n')) {
+      let line = '';
+      for (const ch of para) {
+        const test = line + ch;
+        if (ctx.measureText(test).width > maxWidth && line) {
+          lines.push(line);
+          line = ch;
+        } else {
+          line = test;
+        }
+      }
+      lines.push(line);
+    }
+    return lines;
+  }
+
+  function downloadPng() {
+    const canvas = document.createElement('canvas');
+    const w = 1080, h = 1350;
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext('2d');
+
+    ctx.fillStyle = currentTheme.bg;
+    ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = currentTheme.border;
+    ctx.lineWidth = 18;
+    ctx.strokeRect(48, 48, w - 96, h - 96);
+
+    ctx.fillStyle = currentTheme.color;
+    ctx.font = '500 34px "Hiragino Sans", sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText(document.getElementById('pvDate').textContent, w - 110, 150);
+
+    ctx.font = '800 66px "Hiragino Sans", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(document.getElementById('pvTitle').textContent, w / 2, 280);
+
+    ctx.font = '400 38px "Hiragino Sans", sans-serif';
+    ctx.textAlign = 'left';
+    const body = document.getElementById('pvLead').textContent + '\n\n' + document.getElementById('pvClose').textContent;
+    const lines = wrapLines(ctx, body, w - 220);
+    let y = 400;
+    for (const line of lines) {
+      ctx.fillText(line, 110, y);
+      y += 66;
+    }
+
+    ctx.font = '700 44px "Hiragino Sans", sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText(document.getElementById('pvShop').textContent, w - 110, h - 130);
+
+    const a = document.createElement('a');
+    a.download = 'notice-poster.png';
+    a.href = canvas.toDataURL('image/png');
+    a.click();
   }
 
   function onMainClick() {
@@ -281,7 +403,7 @@
       }
       return;
     }
-    window.print();
+    downloadPng();
   }
 
   function goStep1() {
