@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>お店のお知らせメーカー</title>
+<style>
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif; }
+  body { margin: 0; background: #f3f4f6; color: #111827; display: flex; justify-content: center; }
+  .app { width: 100%; max-width: 440px; min-height: 100vh; background: #fff; padding: 18px 16px 110px; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  .sub { font-size: 13px; color: #6b7280; margin-bottom: 16px; }
+  .label { font-size: 14px; font-weight: 700; margin: 14px 0 6px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { padding: 9px 13px; border: 1px solid #d1d5db; border-radius: 999px; background: #fff; font-size: 14px; cursor: pointer; }
+  .chip.active { background: #111827; color: #fff; border-color: #111827; }
+  input, textarea { width: 100%; padding: 11px 12px; border: 1px solid #d1d5db; border-radius: 10px; font-size: 16px; }
+  .card { border: 1px solid #e5e7eb; border-radius: 14px; padding: 16px; margin-top: 14px; background: #fff; }
+  .poster { border: 2px solid #111827; border-radius: 14px; padding: 22px 18px; margin-top: 12px; background: #fffaf5; }
+  .card h2 { font-size: 15px; margin: 0 0 10px; display: flex; justify-content: space-between; align-items: center; }
+  .badge { font-size: 11px; background: #fef3c7; color: #92400e; padding: 3px 8px; border-radius: 999px; }
+  .badge.open { background: #dcfce7; color: #166534; }
+  .poster-date { font-size: 13px; color: #4b5563; text-align: right; margin-bottom: 10px; }
+  .poster-title { font-size: 22px; font-weight: 800; text-align: center; margin: 6px 0 14px; letter-spacing: 0.04em; }
+  .poster-shop { font-size: 15px; font-weight: 700; text-align: right; margin-top: 18px; }
+  .text { font-size: 15px; line-height: 1.75; white-space: pre-wrap; }
+  .blur { filter: blur(5px); user-select: none; margin-top: 8px; }
+  .lock-msg { font-size: 13px; color: #6b7280; background: #f9fafb; border-radius: 8px; padding: 10px; margin-top: 10px; text-align: center; }
+  .row { display: flex; gap: 8px; align-items: center; }
+  .ghost { border: none; background: #eef2ff; color: #3730a3; padding: 8px 12px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .btn-sm { width: 100%; height: 42px; border: 1px solid #d1d5db; border-radius: 10px; font-size: 14px; font-weight: 600; background: #fff; color: #111827; margin-top: 10px; cursor: pointer; }
+  .footer { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 440px; background: #fff; border-top: 1px solid #e5e7eb; padding: 12px 16px; display: flex; gap: 8px; }
+  .btn { flex: 1; height: 50px; border: none; border-radius: 12px; font-size: 15px; font-weight: 700; cursor: pointer; background: #111827; color: #fff; }
+  .btn-sub { height: 50px; padding: 0 14px; border: 1px solid #d1d5db; border-radius: 12px; font-size: 14px; font-weight: 600; background: #fff; color: #111827; cursor: pointer; }
+  .hidden { display: none; }
+  @media print {
+    body { background: #fff; }
+    .app { max-width: 100%; padding: 0; }
+    .no-print, .footer { display: none !important; }
+    .poster { border-width: 3px; margin: 24px; padding: 48px 36px; border-radius: 0; }
+    .poster-title { font-size: 32px; margin-bottom: 28px; }
+    .text { font-size: 18px; line-height: 2; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="no-print">
+    <h1>お店のお知らせメーカー</h1>
+    <div class="sub">値上げ・変更・休業をスマホだけで30秒作成</div>
+  </div>
+
+  <div id="step1" class="no-print">
+    <div class="label">1. 業種</div>
+    <div class="chips" id="industry">
+      <button class="chip active">カフェ</button>
+      <button class="chip">飲食</button>
+      <button class="chip">パン・菓子</button>
+      <button class="chip">精肉・惣菜</button>
+      <button class="chip">美容室</button>
+    </div>
+
+    <div class="label">2. 種類</div>
+    <div class="chips" id="kind">
+      <button class="chip active">値上げ</button>
+      <button class="chip">営業時間変更</button>
+      <button class="chip">臨時休業</button>
+    </div>
+
+    <div class="label">3. 口調</div>
+    <div class="chips" id="tone">
+      <button class="chip active">ていねい</button>
+      <button class="chip">親しみやすい</button>
+      <button class="chip">簡潔</button>
+    </div>
+
+    <div class="label">4. 店名</div>
+    <input id="inShop" value="〇〇カフェ" />
+
+    <div class="label">5. 実施日・期間</div>
+    <input id="inDate" value="2027年2月1日より" />
+
+    <div class="row" style="justify-content:space-between; margin-top:14px;">
+      <div class="label" style="margin:0;">6. 理由と内容</div>
+      <button class="ghost" onclick="fillExample()">例を入れる</button>
+    </div>
+    <textarea id="inDetail" rows="3" style="margin-top:6px;" placeholder="例：コーヒー豆と牛乳の高騰で、ドリンク全品50円値上げ"></textarea>
+  </div>
+
+  <div id="step2" class="hidden">
+    <div class="no-print">
+      <div class="label" style="margin-top:0;">デザインの色味</div>
+      <div class="chips" id="theme">
+        <button class="chip active" data-bg="#fffaf5" data-border="#111827">カフェ風</button>
+        <button class="chip" data-bg="#ffffff" data-border="#374151">シンプル白</button>
+        <button class="chip" data-bg="#f0fdf4" data-border="#166534">和風・精肉店</button>
+      </div>
+    </div>
+
+    <div class="poster" id="posterBox">
+      <div class="poster-date" id="pvDate"></div>
+      <div class="poster-title" id="pvTitle"></div>
+      <div class="text" id="pvLead"></div>
+      <div class="text" id="pvClose"></div>
+      <div class="poster-shop" id="pvShop"></div>
+    </div>
+    <div id="posterLock" class="lock-msg no-print">🔒 結びの挨拶・文字の編集・A4印刷PDFは解放後に使えます</div>
+
+    <div id="editBox" class="card hidden no-print">
+      <h2>文字を直接直す <span class="badge open">編集OK</span></h2>
+      <div class="label" style="margin-top:4px;">見出し</div>
+      <input id="edTitle" oninput="syncEdit()" />
+      <div class="label">実施日</div>
+      <input id="edDate" oninput="syncEdit()" />
+      <div class="label">本文（前半）</div>
+      <textarea id="edLead" rows="3" oninput="syncEdit()"></textarea>
+      <div class="label">結びの挨拶</div>
+      <textarea id="edClose" rows="3" oninput="syncEdit()"></textarea>
+      <div class="label">店名</div>
+      <input id="edShop" oninput="syncEdit()" />
+      <button class="btn-sm" onclick="window.print()">この張り紙を印刷 / PDF保存</button>
+    </div>
+
+    <div class="card no-print">
+      <h2>② Instagram・X用 <span class="badge" id="snsBadge">🔒 ロック中</span></h2>
+      <div class="text" id="snsLead"></div>
+      <div class="text" id="snsRest"></div>
+      <div id="snsLock" class="lock-msg">🔒 全文＋ハッシュタグは解放後にコピーできます</div>
+      <button id="snsCopy" class="btn-sm hidden" onclick="copyText('sns')">SNS文をコピー</button>
+    </div>
+
+    <div class="card no-print">
+      <h2>③ 口頭で聞かれたときの一言 <span class="badge" id="talkBadge">🔒 ロック中</span></h2>
+      <div class="text" id="talkText"></div>
+      <div id="talkLock" class="lock-msg">🔒 常連向け・レジ前向けの2パターンを解放後に表示</div>
+      <button id="talkCopy" class="btn-sm hidden" onclick="copyText('talk')">一言をコピー</button>
+    </div>
+  </div>
+</div>
+
+<div class="footer no-print">
+  <button class="btn-sub hidden" id="backBtn" onclick="goStep1()">戻る</button>
+  <button class="btn" id="mainBtn" onclick="onMainClick()">お知らせを作る（無料）</button>
+</div>
+
+<script>
+  const STRIPE_URL = "";
+  let unlocked = false;
+
+  document.querySelectorAll('.chips').forEach(group => {
+    group.addEventListener('click', e => {
+      if (!e.target.classList.contains('chip')) return;
+      group.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+      e.target.classList.add('active');
+      if (group.id === 'theme') {
+        const p = document.getElementById('posterBox');
+        p.style.background = e.target.dataset.bg;
+        p.style.borderColor = e.target.dataset.border;
+      }
+    });
+  });
+
+  function activeText(id) {
+    return document.querySelector(`#${id} .chip.active`).textContent;
+  }
+
+  function fillExample() {
+    document.getElementById('inDetail').value = 'コーヒー豆・牛乳の高騰で、ドリンク全品50円値上げ';
+  }
+
+  function buildData() {
+    const shop = document.getElementById('inShop').value.trim() || '当店';
+    const date = document.getElementById('inDate').value.trim() || '2027年2月1日より';
+    const kind = activeText('kind');
+    const tone = activeText('tone');
+    const detail = document.getElementById('inDetail').value.trim() || '原材料費の高騰により、一部価格を見直します';
+
+    const titleMap = {
+      '値上げ': '価格改定のお知らせ',
+      '営業時間変更': '営業時間変更のお知らせ',
+      '臨時休業': '臨時休業のお知らせ'
+    };
+
+    const lead = tone === '親しみやすい'
+      ? `いつも${shop}をご利用いただきありがとうございます。\n${detail}ため、内容を変更いたします。`
+      : tone === '簡潔'
+      ? `日頃よりご利用ありがとうございます。\n${detail}。`
+      : `いつも当店をご利用いただき、誠にありがとうございます。\n${detail}。つきましては、上記の通り変更させていただきます。`;
+
+    const close = tone === '親しみやすい'
+      ? `これからも変わらず心地よい時間をお届けできるよう努めてまいります。引き続きよろしくお願いいたします。`
+      : tone === '簡潔'
+      ? `ご不便をおかけしますが、ご理解のほどよろしくお願いいたします。`
+      : `今後も変わらず丁寧な仕事と品質維持に努めてまいります。何卒ご理解のほど、よろしくお願い申し上げます。`;
+
+    const snsLead = `いつも${shop}をご利用いただきありがとうございます。大切なご案内です。`;
+    const snsRest = `${date}、${detail}。\nこれからも変わらず丁寧に続けてまいりますので、よろしくお願いいたします。\n#個人店 #お知らせ`;
+    const talk = `【レジ前向け】\n「いつもありがとうございます。${detail}ことになりまして、品質を落とさないための見直しとなります」\n\n【常連さま向け】\n「心苦しいのですが、${date}から少しだけ調整させていただくことになりました。変わらずよろしくお願いします」`;
+
+    return { title: titleMap[kind], date, lead, close, shop, snsLead, snsRest, talk };
+  }
+
+  function applyView() {
+    const d = buildData();
+    document.getElementById('pvTitle').textContent = d.title;
+    document.getElementById('pvDate').textContent = d.date;
+    document.getElementById('pvLead').textContent = d.lead;
+    document.getElementById('pvClose').textContent = d.close;
+    document.getElementById('pvShop').textContent = d.shop;
+
+    document.getElementById('edTitle').value = d.title;
+    document.getElementById('edDate').value = d.date;
+    document.getElementById('edLead').value = d.lead;
+    document.getElementById('edClose').value = d.close;
+    document.getElementById('edShop').value = d.shop;
+
+    document.getElementById('snsLead').textContent = d.snsLead;
+    document.getElementById('snsRest').textContent = d.snsRest;
+    document.getElementById('talkText').textContent = d.talk;
+
+    updateLockUI();
+  }
+
+  function updateLockUI() {
+    const closeEl = document.getElementById('pvClose');
+    const snsRest = document.getElementById('snsRest');
+    const talkText = document.getElementById('talkText');
+    const mainBtn = document.getElementById('mainBtn');
+
+    closeEl.classList.toggle('blur', !unlocked);
+    snsRest.classList.toggle('blur', !unlocked);
+    talkText.classList.toggle('blur', !unlocked);
+
+    document.getElementById('posterLock').classList.toggle('hidden', unlocked);
+    document.getElementById('snsLock').classList.toggle('hidden', unlocked);
+    document.getElementById('talkLock').classList.toggle('hidden', unlocked);
+    document.getElementById('editBox').classList.toggle('hidden', !unlocked);
+    document.getElementById('snsCopy').classList.toggle('hidden', !unlocked);
+    document.getElementById('talkCopy').classList.toggle('hidden', !unlocked);
+
+    document.getElementById('snsBadge').textContent = unlocked ? 'コピーOK' : '🔒 ロック中';
+    document.getElementById('snsBadge').classList.toggle('open', unlocked);
+    document.getElementById('talkBadge').textContent = unlocked ? 'コピーOK' : '🔒 ロック中';
+    document.getElementById('talkBadge').classList.toggle('open', unlocked);
+
+    mainBtn.textContent = unlocked ? '印刷 / PDF保存する' : '全文＆印刷データを解放（テスト無料）';
+  }
+
+  function syncEdit() {
+    document.getElementById('pvTitle').textContent = document.getElementById('edTitle').value;
+    document.getElementById('pvDate').textContent = document.getElementById('edDate').value;
+    document.getElementById('pvLead').textContent = document.getElementById('edLead').value;
+    document.getElementById('pvClose').textContent = document.getElementById('edClose').value;
+    document.getElementById('pvShop').textContent = document.getElementById('edShop').value;
+  }
+
+  function copyText(type) {
+    const txt = type === 'sns'
+      ? document.getElementById('snsLead').textContent + '\n' + document.getElementById('snsRest').textContent
+      : document.getElementById('talkText').textContent;
+    navigator.clipboard.writeText(txt).then(() => alert('コピーしました'));
+  }
+
+  function onMainClick() {
+    const step1 = document.getElementById('step1');
+    if (!step1.classList.contains('hidden')) {
+      applyView();
+      step1.classList.add('hidden');
+      document.getElementById('step2').classList.remove('hidden');
+      document.getElementById('backBtn').classList.remove('hidden');
+      window.scrollTo(0, 0);
+      return;
+    }
+    if (!unlocked) {
+      if (STRIPE_URL) {
+        location.href = STRIPE_URL;
+      } else {
+        unlocked = true;
+        updateLockUI();
+        window.scrollTo(0, 0);
+      }
+      return;
+    }
+    window.print();
+  }
+
+  function goStep1() {
+    document.getElementById('step1').classList.remove('hidden');
+    document.getElementById('step2').classList.add('hidden');
+    document.getElementById('backBtn').classList.add('hidden');
+    document.getElementById('mainBtn').textContent = 'お知らせを作る（無料）';
+    window.scrollTo(0, 0);
+  }
+</script>
+</body>
+</html>
